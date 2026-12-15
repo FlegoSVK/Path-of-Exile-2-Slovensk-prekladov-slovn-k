@@ -1,0 +1,6 @@
+{
+  "name": "Path of Exile 2 — Slovenský prekladový slovník",
+  "description": "Rýchly obojsmerný slovník a prekladač buildov pre slovenský komunitný preklad hry Path of Exile 2.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
