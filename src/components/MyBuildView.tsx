@@ -19,6 +19,7 @@ import {
   type NoteTag,
 } from '../utils/entryNotes';
 import { OrnamentalRule } from './GothicOrnaments';
+import { OrbIconSlot } from './OrbIconSlot';
 
 interface MyBuildViewProps {
   builds: SavedBuild[];
@@ -338,11 +339,12 @@ export function MyBuildView({
                   </div>
 
                   <div
-                    className={`text-sm font-medium truncate ${
+                    className={`flex items-center gap-2 min-w-0 text-sm font-medium ${
                       isChecked ? 'line-through text-[#8B8071]' : 'text-[#EFE7DA]'
                     }`}
                   >
-                    {entry.en}
+                    <OrbIconSlot enName={entry.en} size="sm" />
+                    <span className="truncate">{entry.en}</span>
                   </div>
 
                   <div className="row-span-3 md:row-span-1 md:order-5 flex justify-end">

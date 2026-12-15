@@ -3,6 +3,7 @@ import { Bookmark, BookmarkPlus, Check, Copy, Trash2 } from 'lucide-react';
 import type { DictionaryEntry } from '../types/dictionary';
 import { decodeBuildText, SAMPLE_BUILDS } from '../utils/dictionary';
 import { OrnamentalRule } from './GothicOrnaments';
+import { OrbIconSlot } from './OrbIconSlot';
 
 type DecoderDisplayMode = 'bilingual' | 'sk' | 'en-highlight';
 
@@ -288,7 +289,10 @@ export function BuildDecoderView({
                   key={entry.id}
                   className="grid grid-cols-1 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1.2fr)_minmax(0,1fr)_80px_60px] items-center gap-2 md:gap-4 px-4 py-2.5 hover:bg-[#1C1713] transition-colors"
                 >
-                  <div className="text-sm font-medium text-[#EFE7DA] truncate">{entry.en}</div>
+                  <div className="flex items-center gap-2 min-w-0 text-sm font-medium text-[#EFE7DA]">
+                    <OrbIconSlot enName={entry.en} size="sm" />
+                    <span className="truncate">{entry.en}</span>
+                  </div>
                   <div className="flex items-center gap-2 min-w-0">
                     <button
                       type="button"

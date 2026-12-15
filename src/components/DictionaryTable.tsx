@@ -30,6 +30,7 @@ import {
 } from '../utils/entryNotes';
 import { OrnamentalRule } from './GothicOrnaments';
 import { NoteTagFilterBar } from './NoteTagFilterBar';
+import { OrbIconSlot } from './OrbIconSlot';
 
 interface DictionaryTableProps {
   entries: DictionaryEntry[];
@@ -560,24 +561,27 @@ export function DictionaryTable({
                   >
                     {/* Original EN */}
                     <div className="flex items-center justify-between md:justify-start gap-2 min-w-0">
-                      <button
-                        type="button"
-                        onClick={() => onCopyText(entry.en, enCopyKey)}
-                        aria-label={`Skopírovať anglický originál '${entry.en}'`}
-                        title="Kliknutím skopíruješ anglický názov"
-                        className="group/copy inline-flex items-center gap-2 min-w-0 text-left text-[15px] font-medium text-[#EFE7DA] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A25A]/70 rounded"
-                      >
-                        <span className="truncate">
-                          <HighlightedText text={entry.en} query={direction === 'sk' ? '' : query} />
-                        </span>
-                        <span className="shrink-0 text-[#7C7061] group-hover/copy:text-[#C8A25A] transition-colors">
-                          {enCopied ? (
-                            <Check className="h-3.5 w-3.5 text-[#68A67D]" aria-hidden="true" />
-                          ) : (
-                            <Copy className="h-3.5 w-3.5 opacity-0 group-hover:opacity-100 group-focus-within/copy:opacity-100 transition-opacity" aria-hidden="true" />
-                          )}
-                        </span>
-                      </button>
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <OrbIconSlot enName={entry.en} size="md" />
+                        <button
+                          type="button"
+                          onClick={() => onCopyText(entry.en, enCopyKey)}
+                          aria-label={`Skopírovať anglický originál '${entry.en}'`}
+                          title="Kliknutím skopíruješ anglický názov"
+                          className="group/copy inline-flex items-center gap-2 min-w-0 text-left text-[15px] font-medium text-[#EFE7DA] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A25A]/70 rounded"
+                        >
+                          <span className="truncate">
+                            <HighlightedText text={entry.en} query={direction === 'sk' ? '' : query} />
+                          </span>
+                          <span className="shrink-0 text-[#7C7061] group-hover/copy:text-[#C8A25A] transition-colors">
+                            {enCopied ? (
+                              <Check className="h-3.5 w-3.5 text-[#68A67D]" aria-hidden="true" />
+                            ) : (
+                              <Copy className="h-3.5 w-3.5 opacity-0 group-hover:opacity-100 group-focus-within/copy:opacity-100 transition-opacity" aria-hidden="true" />
+                            )}
+                          </span>
+                        </button>
+                      </div>
                       {enCopied && (
                         <span className="text-[11px] text-[#68A67D] whitespace-nowrap shrink-0">
                           Skopírované

@@ -46,6 +46,15 @@ import {
   type NoteTag,
   type NoteTagColorId,
 } from './utils/entryNotes';
+import {
+  loadAudioSettings,
+  persistAudioSettings,
+  toggleMusicSetting,
+  toggleSfxSetting,
+  type AudioSettings,
+  type MusicPlaybackStatus,
+} from './utils/audioSettings';
+import { poeAudioEngine } from './utils/audioEngine';
 
 const DICTIONARY_URL = '/assets/aistudio/Slovnik_path_of_exile_2_sk_feba8690.txt';
 
@@ -98,9 +107,54 @@ export default function App() {
     loadBackgroundMode()
   );
 
+  // Audio controls: looping login theme ("The Seed of Corruption") + UI SFX
+  const [audioSettings, setAudioSettings] = useState<AudioSettings>(() =>
+    loadAudioSettings()
+  );
+  const [musicStatus, setMusicStatus] = useState<MusicPlaybackStatus>(() =>
+    poeAudioEngine.getStatus()
+  );
+
   useEffect(() => {
     persistBackgroundMode(backgroundMode);
   }, [backgroundMode]);
+
+  useEffect(() => {
+    persistAudioSettings(audioSettings);
+  }, [audioSettings]);
+
+  useEffect(() => {
+    const unsubscribe = poeAudioEngine.subscribeStatus(setMusicStatus);
+    poeAudioEngine.setSfxEnabled(audioSettings.sfxEnabled);
+    poeAudioEngine.setMusicEnabled(audioSettings.musicEnabled);
+    return () => {
+      unsubscribe();
+    };
+    // Initial mount sync only; subsequent changes are invoked synchronously in click handlers
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleToggleMusic = useCallback(() => {
+    const next = toggleMusicSetting(audioSettings);
+    setAudioSettings(next);
+    poeAudioEngine.setMusicEnabled(next.musicEnabled);
+  }, [audioSettings]);
+
+  const handleToggleSfx = useCallback(() => {
+    const next = toggleSfxSetting(audioSettings);
+    setAudioSettings(next);
+    poeAudioEngine.setSfxEnabled(next.sfxEnabled);
+  }, [audioSettings]);
+
+  const handleTabChange = useCallback(
+    (nextTab: ActiveTab) => {
+      if (activeTab !== nextTab) {
+        poeAudioEngine.playTabSwitchSfx();
+      }
+      setActiveTab(nextTab);
+    },
+    [activeTab]
+  );
 
   const handleCycleBackgroundMode = useCallback(() => {
     setBackgroundMode((prev) => getNextBackgroundMode(prev));
@@ -251,6 +305,7 @@ export default function App() {
   }, [dictionary, selectedSectionId]);
 
   const handleCopyText = useCallback((text: string, key: string) => {
+    poeAudioEngine.playCopySfx();
     const finish = () => {
       setCopiedKey(key);
       window.setTimeout(() => {
@@ -465,11 +520,16 @@ export default function App() {
       <div className="relative z-10 flex min-h-screen flex-col">
         <TopBar
           activeTab={activeTab}
-          onTabChange={setActiveTab}
+          onTabChange={handleTabChange}
           pinnedCount={activeBuild.entryIds.length}
           onExportCsv={handleExportCurrentCsv}
           backgroundMode={backgroundMode}
           onCycleBackgroundMode={handleCycleBackgroundMode}
+          musicEnabled={audioSettings.musicEnabled}
+          musicStatus={musicStatus}
+          onToggleMusic={handleToggleMusic}
+          sfxEnabled={audioSettings.sfxEnabled}
+          onToggleSfx={handleToggleSfx}
         />
 
       <main className="flex-1 flex flex-col">
@@ -600,8 +660,8 @@ export default function App() {
             onRemoveEntry={handleTogglePin}
             onClearBuildEntries={handleClearBuildEntries}
             onExportBuildCsv={handleExportCurrentCsv}
-            onNavigateToDictionary={() => setActiveTab('dictionary')}
-            onNavigateToDecoder={() => setActiveTab('decoder')}
+            onNavigateToDictionary={() => handleTabChange('dictionary')}
+            onNavigateToDecoder={() => handleTabChange('decoder')}
             copiedKey={copiedKey}
             onCopyText={handleCopyText}
           />
